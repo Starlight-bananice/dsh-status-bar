@@ -19,7 +19,7 @@
 **What it does:**
 
 - **Desktop-native, not bolted on** — **built against the DSH desktop runtime** (`@deepseek-ai/dsh-*@0.3.0-rc.1`): session facts come from the desktop's own Chat / session / composer services, background jobs from its job service, and the live throughput figure from its own streaming event window. No shims, no legacy compatibility path.
-- **Near-native experience, fully yours** — 16 toggleable segments (the context ring is pinned to the right; the other 15 are reorderable): status dot, model, title, workspace, turns & steps, model/tool time, TTFT & decode speed, cache-hit rate, tokens, context pressure, live TPS, session time, cost estimate, jobs, queue, errors
+- **Near-native experience, fully yours** — 16 toggleable segments (the context ring is pinned to the right; the other 15 are reorderable): status dot, model, title, workspace, turns & steps, model/tool time, TTFT & decode speed, cache-hit rate, tokens, context pressure, live TPS, AI run time, cost estimate, jobs, queue, errors
 - **Live throughput (TPS)** — the bar folds this session's own live stream in the browser, so the speed updates chunk by chunk while streaming and tracks the real generation rate regardless of how finely the stream is delivered; no polling, no host round-trip, no external live-stats plugin
 - **Cost estimation with a user-maintained model price book** — per-model rates, per-model peak/off-peak schedules, **each message/step priced with the model that actually produced it** (input, cache-hit, cache-write and output priced separately at that step's own time), and a «Usage & cost» dialog with a stacked cost-trend chart (day / week / month), a paged per-step usage history (with a dedicated cache-hit column), and a total-cost hero
 - **Keeps up with DeepSeek's shifting peak/off-peak rules** — no more one hard-coded list of `HH:MM` windows: billing keys off **working day vs weekend vs public holiday**, with the holiday / 调休 calendar fetched and cached locally (and editable by hand). When DeepSeek moves the windows, changes the weekend rule, or adds holidays and make-up workdays, you refresh once or edit one field instead of rebuilding the price book
@@ -32,7 +32,7 @@
 
 ## Screenshots
 
-The status bar replaces the built-in stats line with near-native live session telemetry (status · model · turns · context · cache · TPS · session time · jobs · queue · errors), managed from a dedicated settings page — including a per-model price book and the holiday calendar behind peak/off-peak pricing:
+The status bar replaces the built-in stats line with near-native live session telemetry (status · model · turns · context · cache · TPS · AI run time · jobs · queue · errors), managed from a dedicated settings page — including a per-model price book and the holiday calendar behind peak/off-peak pricing:
 
 ![Status bar live view](assets/screenshot-status-bar-en.png)
 
@@ -168,7 +168,7 @@ Removal restores the built-in activity and usage controls automatically (both sh
 ## Quick start
 
 1. Install (above) and restart the app if the installer asks for it.
-2. Start a session — the bar shows status · model · turns · durations · speeds · cache hit · tokens · context · TPS · session time · jobs · queue · errors by default.
+2. Start a session — the bar shows status · model · turns · durations · speeds · cache hit · tokens · context · TPS · AI run time · jobs · queue · errors by default.
 3. Open **Settings → Status Bar** (its own section in the Settings nav, labeled `Status Bar`) to toggle/reorder segments, enable wrapping, switch to the native bar, or reset.
 4. Want cost estimates? Add the models you use to the **model price book**:
 
@@ -196,7 +196,7 @@ All configuration is client-side, stored in browser `localStorage` under **`dsh.
 | `calendar.autoFetch` | `true` | Fetch and cache the holiday calendar through the plugin host route |
 | `calendar.overrides` | `[]` | Manual exception dates (`{date, kind: off/work/auto, label}`); they win over the published calendar |
 
-**Default segment state:** on — status, model, counts, durations, speeds, cache hit, tokens, context, TPS, session time, jobs, queue, errors; off — title, workspace, cost.
+**Default segment state:** on — status, model, counts, durations, speeds, cache hit, tokens, context, TPS, AI run time, jobs, queue, errors; off — title, workspace, cost.
 
 **Model price book entry** (defaults filled in when a model is added — DeepSeek's current published rates per 1M tokens): peak input `2` / cache hit `0.04` / output `8`, off-peak input `1` / cache hit `0.02` / output `4`, cache write `0`; peak/off-peak is on by default with timezone `Asia/Shanghai` (DeepSeek writes its schedule in Beijing time), peak windows `09:00–12:00` and `14:00–18:00` on working days, and weekends plus public holidays / 调休 rest days off-peak all day. Existing entries are never overwritten, but a v1 config is upgraded field by field: its windows keep their old all-days behavior and the weekend/holiday switches default to on — turn `Split peak/off-peak by working day vs holiday` off to keep the literal old behavior.
 
@@ -219,7 +219,7 @@ All configuration is client-side, stored in browser `localStorage` under **`dsh.
 | Tokens | billed input/output totals | `tokenUsage` |
 | Context ring | right-pinned ring + click-open composition panel | `contextPressure`, `contextBreakdown` |
 | Throughput TPS | live generation rate (default on) | client fold of the session event window (`assistant/live-chunk`); block-aware token estimation (~4 chars/token + block/role framing, re-priced at `block-end`), measured over a trailing 1.5 s window so the figure is independent of stream granularity; switches to the provider-reported rate once exact usage lands, and reports 0 while the session is not generating |
-| Session time | wall clock, ticks while running | chat `turnTimings` |
+| AI run time | sum of each turn's own span, idle time between turns excluded; ticks while running | chat `turnTimings` |
 | Cost estimate | ≈¥0.0123 (off by default) | `sessionUsage` projection — each model's usage × its own effective price, with the tier decided by the working-day/weekend/holiday rule at that step's own time, summed across models |
 | Jobs | running background jobs | `ctx.jobs` roster (same source as the desktop's session-header job list) |
 | Queue | queued messages | composer inbox (`useInput` → `queue`) |

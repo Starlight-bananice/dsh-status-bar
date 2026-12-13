@@ -157,17 +157,25 @@ export function liveJobCount(jobs: readonly JobView[] | undefined): number {
   return count
 }
 
-/** Session wall time: first turn start → last turn end (or now while running). */
-export function sessionElapsed(chat: LegacyConversationSlice, now: number): number | null {
-  let start: number | null = null
-  let end: number | null = null
+/**
+ * Total time the agent spent running this conversation: the summed span of
+ * every turn (`turn/start` → `turn/end`), with an open turn measured up to
+ * `now`.
+ *
+ * This is deliberately NOT "wall time since the first turn": turns are
+ * sequential but not back-to-back, and a session left open between turns
+ * (reading a reply, coming back an hour later) would otherwise inflate the
+ * figure. Summing each turn's own span keeps idle time out while still
+ * ticking every second during the running turn.
+ */
+export function agentRunMs(chat: LegacyConversationSlice, now: number): number | null {
+  let total = 0
+  let seen = false
   for (const timing of chat.turnTimings.values()) {
-    if (start === null || timing.startTime < start) start = timing.startTime
-    const t = timing.endTime ?? now
-    if (end === null || t > end) end = t
+    seen = true
+    total += Math.max(0, (timing.endTime ?? now) - timing.startTime)
   }
-  if (start === null || end === null) return null
-  return Math.max(0, end - start)
+  return seen ? total : null
 }
 
 /**
@@ -397,7 +405,7 @@ function segmentView(
       return { id, text: t('bar.tps', { throughput: formatTokensPerSecond(rate) }) }
     }
     case 'sessionTime': {
-      const elapsed = sessionElapsed(chat, now)
+      const elapsed = agentRunMs(chat, now)
       return elapsed === null ? null : { id, text: t('bar.sessionTime', { duration: formatDuration(elapsed) }) }
     }
     case 'cost': {

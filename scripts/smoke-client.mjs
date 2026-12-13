@@ -138,7 +138,9 @@ const storage = new Map([
     native: false,
     enabled: true,
     wrap: false,
-    segments: ['context'],
+    // The ring segment is what the dock-takeover crash was about; the
+    // elapsed segment is the line text these checks read.
+    segments: ['context', 'sessionTime'],
     cost: { currency: 'CNY', models: {} },
     calendar: { dayRules: true, autoFetch: false, overrides: [] },
   })],
@@ -268,7 +270,19 @@ function barProps() {
     t: (key, params) => (params === undefined ? key : `${key}:${JSON.stringify(params)}`),
     useProjection: name => projections[name],
     useSession: selector({ running: false, lastAgentError: null }),
-    useChat: selector({ legacy: { nodes: [], partial: null, timings: {} } }),
+    // Two closed 60s turns ten idle minutes apart: the elapsed segment must
+    // read 2m0s (run time), not the 12m wall span.
+    useChat: selector({
+      legacy: {
+        nodes: [],
+        partial: null,
+        timings: {},
+        turnTimings: new Map([
+          [1, { startTime: 0, endTime: 60_000 }],
+          [2, { startTime: 660_000, endTime: 720_000 }],
+        ]),
+      },
+    }),
     useInput: selector({ queue: [] }),
     useSessions: selector({ byId: {} }),
     useJobs: selector({ rows: {} }),
@@ -294,6 +308,11 @@ check('renders the plugin bar', html.includes('class="dsb-bar"'))
 check('marks the native context meter for hiding', html.includes('data-dsb-context="true"'))
 check('renders the context ring trigger', html.includes('dsb-ctx-trigger'))
 check('reports the occupancy reading', html.includes('35%'))
+check(
+  'counts turn run time only, not the idle gap between turns',
+  html.includes('2m0s'),
+  'expected 2m0s from two 60s turns ten idle minutes apart',
+)
 check('the release hook is not fired on a healthy render', harness.unregistered.length === 0)
 
 console.log('boundary: failure contract')

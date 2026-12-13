@@ -70,8 +70,18 @@ export declare function lastModel(chat: LegacyConversationSlice, sessionModel: M
 export declare function errorCount(chat: LegacyConversationSlice): number;
 /** Live background jobs (running/stopping) for the session, if the mirror serves them. */
 export declare function liveJobCount(jobs: readonly JobView[] | undefined): number;
-/** Session wall time: first turn start → last turn end (or now while running). */
-export declare function sessionElapsed(chat: LegacyConversationSlice, now: number): number | null;
+/**
+ * Total time the agent spent running this conversation: the summed span of
+ * every turn (`turn/start` → `turn/end`), with an open turn measured up to
+ * `now`.
+ *
+ * This is deliberately NOT "wall time since the first turn": turns are
+ * sequential but not back-to-back, and a session left open between turns
+ * (reading a reply, coming back an hour later) would otherwise inflate the
+ * figure. Summing each turn's own span keeps idle time out while still
+ * ticking every second during the running turn.
+ */
+export declare function agentRunMs(chat: LegacyConversationSlice, now: number): number | null;
 /**
  * Fold every enabled segment into display views, in the user's configured
  * order. Segments whose data is absent drop out entirely.
