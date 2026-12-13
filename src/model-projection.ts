@@ -25,10 +25,6 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
     /** Last assistant-message model identity (null until the first message). */
     sessionModel: SessionModelState
   }
-  interface SessionProjectionStateMap {
-    /** Host fold state; the wire value is the state itself (view = identity). */
-    sessionModel: SessionModelState
-  }
 }
 
 export const sessionModelProjectionDefinition = {
@@ -43,6 +39,10 @@ export const sessionModelProjectionDefinition = {
     if (provider === state.provider && model === state.model) return state
     return { provider, model, updatedAt: event.time }
   },
-  wire: { viewSchema: sessionModelSchema, view: state => state },
+  // `summary: false` keeps the unit out of Session list summaries: only an
+  // opened Session's full snapshot carries it, which is the only place the bar
+  // reads it (DSH 0.3 drops a non-summary unit from the projection registry's
+  // summary key set).
+  wire: { viewSchema: sessionModelSchema, view: state => state, summary: false },
   stateVersion: 1,
 } satisfies ProjectionDefinition<'sessionModel', SessionModelState>

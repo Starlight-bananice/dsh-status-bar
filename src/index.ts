@@ -52,10 +52,14 @@ const PERIODS: readonly UsagePeriod[] = ['day', 'week', 'month']
 
 /** Register the projections, the live rate projection, the usage ledger, and the plugin APIs. */
 export function apply(ctx: Context): void {
-  ctx.effect(() => ctx.sessionProjections.register(sessionModelProjectionDefinition), 'dsh-status-bar: sessionModel projection')
+  // Registration is bound to this plugin's fiber, so it needs no disposer of
+  // its own — and since DSH 0.2.1-rc.2 `register()` resolves to a handle
+  // instead of a callable disposer, so `ctx.effect()` would hand the effect a
+  // non-disposer (cordis rejects it as an invalid effect).
+  void ctx.sessionProjections.register(sessionModelProjectionDefinition)
   // Whole-session per-model usage (+ per-step model/time ledger) for accurate
   // per-model / per-step cost pricing client-side.
-  ctx.effect(() => ctx.sessionProjections.register(sessionUsageProjectionDefinition), 'dsh-status-bar: sessionUsage projection')
+  void ctx.sessionProjections.register(sessionUsageProjectionDefinition)
   // Usage ledger: fold every committed assistant message into the local
   // JSONL-backed hourly store (feed listener + API share the instance).
   const ledger = new UsageLedger(ledgerDataDir(process.env.DSH_HOME))

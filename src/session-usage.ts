@@ -47,10 +47,6 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
     /** Whole-session per-model usage plus the per-step model/time ledger. */
     sessionUsage: SessionUsageState
   }
-  interface SessionProjectionStateMap {
-    /** Host fold state; the wire value is the state itself (view = identity). */
-    sessionUsage: SessionUsageState
-  }
 }
 
 export const sessionUsageProjectionDefinition = {
@@ -77,6 +73,9 @@ export const sessionUsageProjectionDefinition = {
       bySeq: { ...state.bySeq, [String(event.seq)]: { provider, model, time: event.time } },
     }
   },
-  wire: { viewSchema: sessionUsageSchema, view: state => state },
+  // `summary: false`: the per-step ledger grows with the Session, so keep it
+  // out of Session list summaries; an opened Session's full snapshot still
+  // carries it (DSH 0.3 drops a non-summary unit from `summaryKeys()`).
+  wire: { viewSchema: sessionUsageSchema, view: state => state, summary: false },
   stateVersion: 1,
 } satisfies ProjectionDefinition<'sessionUsage', SessionUsageState>

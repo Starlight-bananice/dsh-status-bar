@@ -29,10 +29,6 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
         /** Whole-session per-model usage plus the per-step model/time ledger. */
         sessionUsage: SessionUsageState;
     }
-    interface SessionProjectionStateMap {
-        /** Host fold state; the wire value is the state itself (view = identity). */
-        sessionUsage: SessionUsageState;
-    }
 }
 export declare const sessionUsageProjectionDefinition: {
     key: "sessionUsage";
@@ -69,6 +65,7 @@ export declare const sessionUsageProjectionDefinition: {
             }, z.core.$strict>>;
         }, z.core.$strict>;
         view: (state: NoInfer<SessionUsageState>) => SessionUsageState;
+        summary: false;
     };
     stateVersion: number;
 };

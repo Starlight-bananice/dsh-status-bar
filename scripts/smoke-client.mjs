@@ -62,7 +62,7 @@ const SEEDED_MODULES = new Set([
 
 /**
  * The primitives surface this plugin may read, as exported by the host builds
- * it supports (DSH 0.2.0 through 2.0.23). Deliberately EXCLUDES the hooks the
+ * it supports (DSH 0.2.0 through 0.3.0). Deliberately EXCLUDES the hooks the
  * host has already taken away — `useAnchoredPosition` is the one that broke,
  * and the plugin now implements it locally (src/client/host.ts). Adding a
  * symbol here is a compatibility statement, so it has to be a deliberate edit.

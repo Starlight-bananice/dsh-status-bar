@@ -3,7 +3,7 @@ import type { UserConfig } from 'tsdown'
 
 const PLUGIN_ID = '@bananiceee/dsh-status-bar'
 
-// Externals are the shell's frozen module table (DSH 0.2.0-rc.2 seeds exactly
+// Externals are the shell's module table (DSH 0.3.0-rc.1 answers exactly
 // react, react/jsx-runtime, react-dom, react-dom/client, @deepseek-ai/cordis,
 // @deepseek-ai/dsh-client-store, @deepseek-ai/dsh-client-ui-slots,
 // @deepseek-ai/dsh-client-ui-primitives and @deepseek-ai/dsh-client-ui-dockkit).

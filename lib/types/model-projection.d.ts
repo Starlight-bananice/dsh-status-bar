@@ -15,10 +15,6 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
         /** Last assistant-message model identity (null until the first message). */
         sessionModel: SessionModelState;
     }
-    interface SessionProjectionStateMap {
-        /** Host fold state; the wire value is the state itself (view = identity). */
-        sessionModel: SessionModelState;
-    }
 }
 export declare const sessionModelProjectionDefinition: {
     key: "sessionModel";
@@ -40,6 +36,7 @@ export declare const sessionModelProjectionDefinition: {
             updatedAt: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strict>;
         view: (state: NoInfer<SessionModelState>) => SessionModelState;
+        summary: false;
     };
     stateVersion: number;
 };

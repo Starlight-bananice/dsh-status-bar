@@ -1,10 +1,10 @@
 # dsh-status-bar · 一眼看清你的 agent 正在做什么
 
-> **✅ 已适配 DSH 桌面版 —— DSH `0.2.2-rc.3` 与 NEXT `2.0.23`。**
-> **`0.2.x` 版本线面向桌面版运行时：请把它安装到 `desktop` profile（应用内「插件」页，或 `dsh plugin --profile desktop add …`）。**
-> **已停止维护的 `0.1.x` 版本线面向旧的 `0.1.x` 运行时，无法在 0.2.x 桌面版上加载。**
+> **✅ 已适配 DSH 桌面版 —— DSH `0.3.0-rc.1`。**
+> **`0.3.x` 版本线面向 DSH 0.3 桌面版运行时：请把它安装到 `desktop` profile（应用内「插件」页，或 `dsh plugin --profile desktop add …`）。**
+> **`0.2.x` 版本线面向 DSH 0.2；已停止维护的 `0.1.x` 版本线面向旧的 `0.1.x` 运行时，无法在 0.2+ 桌面版上加载。**
 
-[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3_%7C_NEXT_2.0.23-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 
 [English](README.md) · [中文](README.zh.md)
 
@@ -18,7 +18,7 @@
 
 **核心能力：**
 
-- **桌面版原生，而非外挂** —— **针对 DSH 0.2 桌面版运行时重建**（`@deepseek-ai/dsh-*@0.2.0-rc.2`）：会话事实来自桌面版自身的 Chat / 会话 / 输入框服务，后台任务来自其任务服务，实时吞吐数字来自其自身的流式事件窗口。没有兼容垫片，也不保留旧版兼容路径。
+- **桌面版原生，而非外挂** —— **针对 DSH 桌面版运行时构建**（`@deepseek-ai/dsh-*@0.3.0-rc.1`）：会话事实来自桌面版自身的 Chat / 会话 / 输入框服务，后台任务来自其任务服务，实时吞吐数字来自其自身的流式事件窗口。没有兼容垫片，也不保留旧版兼容路径。
 - **接近原生体验，且完全由你掌控** —— 16 个可开关的信息段（上下文圆环固定在底栏右侧，其余 15 个可排序）：状态点、模型、标题、工作区、轮次与步数、模型/工具耗时、TTFT 与解码速度、缓存命中率、Token、上下文占用、实时 TPS、会话时长、费用估算、任务、队列、错误
 - **实时吞吐（TPS）** —— 底栏在浏览器内直接折叠本会话自己的实时流，流式生成期间速度随分块逐块刷新，无论流以多细的粒度送达都能反映真实生成速率；无需轮询、无需 host 往返，也无需外部 live-stats 插件
 - **费用估算 + 用户维护的模型价格手册** —— 每个模型独立的价格与峰/谷时段，**每条消息/每一步都按实际产出它的模型计价**（输入、缓存命中、缓存写入、输出四类分别按该步发生时刻取价）；「用量与费用」弹窗内置堆叠费用趋势图（日 / 周 / 月）、分页的逐步用量历史（含独立的缓存命中列）与总成本展示
@@ -46,11 +46,11 @@
 
 | 项目 | 说明 |
 |---|---|
-| **DSH 桌面版** | **`0.2.2-rc.3` 与 NEXT `2.0.23`——本版本线适配的目标；最后验证于 2026-11-19** |
-| **插件版本线** | **`0.2.x` 面向桌面版运行时。`0.1.x` 面向已停止维护的 `0.1.x` 运行时，无法在 0.2.x 桌面版上加载。** |
+| **DSH 桌面版** | **`0.3.0-rc.1`——本版本线适配的目标；最后验证于 2026-12-13** |
+| **插件版本线** | **`0.3.x` 面向 DSH 0.3 桌面版运行时（`engines.dsh`：`^0.2.2 \|\| ^0.2.3-alpha.1 \|\| ^0.3.0-rc.1`）。`0.2.x` 面向 DSH 0.2；`0.1.x` 已停止维护。** |
 | DSH profile | 打包桌面应用使用 `desktop` · 自建 `dsh web` 使用 `web` · CLI 运行时使用 `headless` |
-| 运行环境 | Node ≥ 22（host）+ 现代浏览器（client）；无外部服务依赖 |
-| 共存关系 | 与任何其他状态栏/TPS 插件互不干扰：实时速率在客户端折叠本会话自己的事件窗口，因此本插件**不注册任何共享投影键**——任何对等插件的键名、`stateVersion` 或注册先后都无法顶掉底栏的 TPS |
+| 运行环境 | Node ≥ 24.22.3（host，随 DSH 运行时）+ React 19 客户端；无外部服务依赖 |
+| 共存关系 | 与任何其他状态栏/TPS 插件互不干扰：实时速率在客户端折叠本会话自己的事件窗口，**不读取任何对等插件的投影**；本插件自有的 `sessionModel` / `sessionUsage` 两个键命名空间独立，任何对等插件的键名、`stateVersion` 或注册先后都无法顶掉底栏的 TPS |
 
 ### 桌面版移植改了什么（0.2.0）
 
@@ -76,6 +76,14 @@ DSH 0.2.1 把输入框统计拆成了两个 `conversation.composer.dock` 条目�
 - **其余宿主 primitive 一律防御式读取。** 宿主不再导出的符号会降级成本地替身——例如 `Tooltip` 缺失只损失悬浮气泡、不会毁掉整行——而不是在首帧抛错。
 - **即便仍然渲染失败，也会回落到原生底栏。** dock 条目现在包在错误边界里：首帧渲染失败即释放接管，DSH 自己的 `activity` / `usage` 与上下文计量器回归，插件的其余部分（齿轮菜单、设置页、用量对话框）继续可用；下一次修改设置会重试接管。
 - **`scripts/smoke-client.mjs` 把这份契约固定下来。** `pnpm run smoke`（也是 CI 的一步）会按 shell 的方式加载 `lib/client.js`，逐个校验模块请求与它读取的每个 primitive 是否落在本版本线支持的宿主面上，并在开启上下文圆环的情况下渲染 dock 条目。
+
+### 0.3.0 改了什么
+
+本插件在 DSH `0.3.0-rc.1` 上无需界面层改动（槽位、`Menu`、CSS 令牌、原生计量器的 aria-label 都没变），需要跟的只有三处宿主契约：
+
+- **投影注册改为可等待的句柄。** `ctx.sessionProjections.register()` 从 `0.2.1-rc.2` 起返回 `Promise<ProjectionHandle>`，不再是可调用的 disposer；`ctx.effect(() => register(...))` 会把一个非 disposer 交给 cordis（被判 `Invalid effect` 并静默释放该 effect）。注册本身绑定插件 fiber、无需手动释放，现在直接 `void register(...)`。
+- **`wire.summary: false`。** 0.3 的会话列表摘要会携带每个未标记的客户端可见投影；`sessionUsage` 的逐条 ledger 会随会话线性增长，因此两个投影都只出现在已打开会话的完整快照里。
+- **构建基准上移。** devDependencies 钉到 `@deepseek-ai/dsh-*@0.3.0-rc.1`、`@deepseek-ai/cordis@~4.2.0`、`react`/`react-dom@^19.3.1`；`zod` 对齐 DSH 自身的 `4.6.6`（两份 zod 声明会让投影的 `stateSchema` 类型不兼容）。`SessionProjectionStateMap` 增补已删除——0.3 不再有这个接口。
 
 ## Install（安装）
 
@@ -248,7 +256,7 @@ dsh plugin --profile desktop remove @bananiceee/dsh-status-bar
 ## Development（开发）
 
 ```sh
-pnpm install            # devDependencies：typescript / tsdown / react / @types，以及本插件编译所依赖的 DSH 包（精确钉在 @deepseek-ai/*@0.2.0-rc.2）
+pnpm install            # devDependencies：typescript / tsdown / react / @types，以及本插件编译所依赖的 DSH 包（精确钉在 @deepseek-ai/*@0.3.0-rc.1）
 pnpm run build          # host tsc → lib/，客户端声明 → lib/types/client，tsdown → lib/client.js
 pnpm run typecheck:client   # 仅做客户端类型检查
 pnpm run verify         # 重新构建，并在提交的 lib/ 与 src/ 不一致时报错

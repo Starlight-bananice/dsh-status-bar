@@ -1,10 +1,10 @@
 # dsh-status-bar · Know what your agent is doing — at a glance
 
-> **✅ Adapted to the DSH desktop app — DSH `0.2.2-rc.3` and NEXT `2.0.23`.**
-> **The `0.2.x` line is built for the desktop runtime: install it into the `desktop` profile (in-app **Plugins** page, or `dsh plugin --profile desktop add …`).**
-> **The retired `0.1.x` line targets the old `0.1.x` runtime and will NOT load on the 0.2.x desktop.**
+> **✅ Adapted to the DSH desktop app — DSH `0.3.0-rc.1`.**
+> **The `0.3.x` line is built for the DSH 0.3 desktop runtime: install it into the `desktop` profile (in-app **Plugins** page, or `dsh plugin --profile desktop add …`).**
+> **The `0.2.x` line targets DSH 0.2; the retired `0.1.x` line targets the old `0.1.x` runtime and will NOT load on the 0.2+ desktop.**
 
-[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3_%7C_NEXT_2.0.23-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 
 [English](README.md) · [中文](README.zh.md)
 
@@ -18,7 +18,7 @@
 
 **What it does:**
 
-- **Desktop-native, not bolted on** — **rebuilt against the DSH 0.2 desktop runtime** (`@deepseek-ai/dsh-*@0.2.0-rc.2`): session facts come from the desktop's own Chat / session / composer services, background jobs from its job service, and the live throughput figure from its own streaming event window. No shims, no legacy compatibility path.
+- **Desktop-native, not bolted on** — **built against the DSH desktop runtime** (`@deepseek-ai/dsh-*@0.3.0-rc.1`): session facts come from the desktop's own Chat / session / composer services, background jobs from its job service, and the live throughput figure from its own streaming event window. No shims, no legacy compatibility path.
 - **Near-native experience, fully yours** — 16 toggleable segments (the context ring is pinned to the right; the other 15 are reorderable): status dot, model, title, workspace, turns & steps, model/tool time, TTFT & decode speed, cache-hit rate, tokens, context pressure, live TPS, session time, cost estimate, jobs, queue, errors
 - **Live throughput (TPS)** — the bar folds this session's own live stream in the browser, so the speed updates chunk by chunk while streaming and tracks the real generation rate regardless of how finely the stream is delivered; no polling, no host round-trip, no external live-stats plugin
 - **Cost estimation with a user-maintained model price book** — per-model rates, per-model peak/off-peak schedules, **each message/step priced with the model that actually produced it** (input, cache-hit, cache-write and output priced separately at that step's own time), and a «Usage & cost» dialog with a stacked cost-trend chart (day / week / month), a paged per-step usage history (with a dedicated cache-hit column), and a total-cost hero
@@ -46,11 +46,11 @@ The status bar replaces the built-in stats line with near-native live session te
 
 | Item | Value |
 |---|---|
-| **DSH desktop app** | **`0.2.2-rc.3` and NEXT `2.0.23` — the target of this line; verified 2026-11-19** |
-| **Plugin line** | **`0.2.x` for the desktop runtime. `0.1.x` targets the retired `0.1.x` runtime and will not load on the 0.2.x desktop.** |
+| **DSH desktop app** | **`0.3.0-rc.1` — the target of this line; verified 2026-12-13** |
+| **Plugin line** | **`0.3.x` for the DSH 0.3 desktop runtime (`engines.dsh`: `^0.2.2 \|\| ^0.2.3-alpha.1 \|\| ^0.3.0-rc.1`). `0.2.x` targets DSH 0.2; `0.1.x` is retired.** |
 | DSH profile | `desktop` for the packaged app · `web` for a self-hosted `dsh web` · `headless` for the CLI runtime |
-| Runtime | Node ≥ 22 (host) + modern browser (client); no external services |
-| Peer relation | Independent of every other status/TPS plugin: the live rate is folded client-side from this session's own event window, so this plugin registers **no** shared projection key — no peer's key, `stateVersion`, or registration order can displace the bar's TPS |
+| Runtime | Node ≥ 24.22.3 (host, with the DSH runtime) + a React 19 client; no external services |
+| Peer relation | Independent of every other status/TPS plugin: the live rate is folded client-side from this session's own event window and reads **no** peer projection; this plugin's own `sessionModel` / `sessionUsage` keys live in their own namespace, so no peer's key, `stateVersion`, or registration order can displace the bar's TPS |
 
 ### What the desktop port changed (0.2.0)
 
@@ -76,6 +76,14 @@ From `0.3.2` the bar owns what it needs from the host:
 - **Every other host primitive is read defensively.** A symbol the host stops exporting degrades to a local stand-in — a missing `Tooltip` costs the hover bubble, not the row — instead of throwing on first render.
 - **A bar that still fails falls back to the native one.** The dock entry now sits inside an error boundary: the first failed render releases the takeover, DSH's own `activity` / `usage` cells and context meter return, and the rest of the plugin (gear menu, settings page, usage dialog) keeps working. The next settings change retries the takeover.
 - **`scripts/smoke-client.mjs` pins that surface.** `pnpm run smoke` (also a CI step) loads `lib/client.js` the way the shell does, checks every module request and every primitive it reads against the host builds this line supports, and renders the dock entry with the context ring on.
+
+### What 0.3.0 changed
+
+Nothing in the UI layer needed to change for DSH `0.3.0-rc.1` (slots, `Menu`, CSS tokens and the shipped meter's aria-label all still match). Three host contracts moved:
+
+- **Projection registration is an awaitable handle.** Since `0.2.1-rc.2`, `ctx.sessionProjections.register()` resolves to a `Promise<ProjectionHandle>` instead of returning a callable disposer, so `ctx.effect(() => register(...))` handed cordis a non-disposer (rejected as `Invalid effect` and the effect was released silently). Registration is bound to the plugin's fiber and needs no disposer, so it is now a plain `void register(...)`.
+- **`wire.summary: false`.** A 0.3 Session list summary carries every client-visible unit that does not opt out, and `sessionUsage`'s per-step ledger grows with the Session — both units now appear only in an opened Session's full snapshot.
+- **New build baseline.** devDependencies are pinned to `@deepseek-ai/dsh-*@0.3.0-rc.1`, `@deepseek-ai/cordis@~4.2.0`, `react`/`react-dom@^19.3.1`; `zod` follows the DSH copy (`4.6.6`), because two zod declaration sets make the projections' `stateSchema` types incompatible. The stale `SessionProjectionStateMap` augmentation is gone — 0.3 has no such interface.
 
 ## Install
 
@@ -248,7 +256,7 @@ All configuration is client-side, stored in browser `localStorage` under **`dsh.
 ## Development
 
 ```sh
-pnpm install            # devDependencies: typescript / tsdown / react / @types AND the DSH packages this plugin compiles against (pinned @deepseek-ai/*@0.2.0-rc.2)
+pnpm install            # devDependencies: typescript / tsdown / react / @types AND the DSH packages this plugin compiles against (pinned @deepseek-ai/*@0.3.0-rc.1)
 pnpm run build          # host tsc → lib/, client declarations → lib/types/client, tsdown → lib/client.js
 pnpm run typecheck:client   # client typecheck only
 pnpm run verify         # rebuild and fail if the committed lib/ drifted from src/
