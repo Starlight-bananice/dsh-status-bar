@@ -35,6 +35,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { agentRunMs, chatIsRunning, errorCount, lastModel, usageHistory } from '../src/client/segments.ts'
 
 const require = createRequire(import.meta.url)
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -62,7 +63,7 @@ const SEEDED_MODULES = new Set([
 
 /**
  * The primitives surface this plugin may read, as exported by the host builds
- * it supports (DSH 0.2.0 through 0.3.0). Deliberately EXCLUDES the hooks the
+ * it supports (DSH 0.4.0). Deliberately EXCLUDES the hooks the
  * host has already taken away — `useAnchoredPosition` is the one that broke,
  * and the plugin now implements it locally (src/client/host.ts). Adding a
  * symbol here is a compatibility statement, so it has to be a deliberate edit.
@@ -93,6 +94,119 @@ function assertEqual(label, actual, expected) {
   check(label, Object.is(actual, expected), `expected ${String(expected)}, received ${String(actual)}`)
 }
 
+function snapshotOf(nodes = []) {
+  const byKey = new Map(nodes.map(node => [node.key, node]))
+  return {
+    order: nodes.filter(node => node.visibility !== 'hidden').map(node => node.key),
+    nodes: {
+      get: key => byKey.get(key),
+      values: () => nodes,
+    },
+    timeline: { turnOrder: [], turns: new Map() },
+  }
+}
+
+// ---------------------------------------------------------------------------
+// DSH 0.4 ChatSnapshot helpers
+// ---------------------------------------------------------------------------
+
+console.log('snapshot helpers: DSH 0.4 Chat rows and timeline')
+check(
+  'a running assistant-step marks the chat as running',
+  chatIsRunning(snapshotOf([{ key: 'a', kind: 'assistant-step', data: { status: 'running' } }])),
+)
+check(
+  'an unsettled tool-call root marks the chat as running',
+  chatIsRunning(snapshotOf([{ key: 't', kind: 'tool-call', data: { root: { phase: 'start' } } }])),
+)
+check(
+  'settled assistant-step and tool-call rows do not mark the chat as running',
+  !chatIsRunning(snapshotOf([
+    { key: 'a', kind: 'assistant-step', data: { status: 'settled' } },
+    { key: 't', kind: 'tool-call', data: { root: { kind: 'tool-result' } } },
+  ])),
+)
+
+assertEqual(
+  'error count expands a model-retry chain by attempts and keeps terminal notices',
+  errorCount(snapshotOf([
+    { key: 'r', kind: 'model-retry', data: { attempts: [{}, {}, {}] } },
+    { key: 'e', kind: 'turn-error', data: {} },
+    { key: 'm', kind: 'turn-max-tokens', data: {} },
+  ])),
+  5,
+)
+
+assertEqual(
+  'lastModel falls back to the final assistant provider metadata',
+  lastModel(snapshotOf([{
+    key: 'a',
+    kind: 'assistant-step',
+    data: { status: 'settled', finalNode: { seq: 3, providerMetadata: { provider: 'deepseek', model: 'deepseek-chat' } } },
+  }]), undefined)?.model,
+  'deepseek-chat',
+)
+
+const timedChat = {
+  ...snapshotOf(),
+  timeline: {
+    turns: new Map([
+      [1, { start: { time: 0 }, end: { time: 60_000 } }],
+      [2, { start: { time: 660_000 }, end: { time: 720_000 } }],
+    ]),
+  },
+}
+assertEqual(
+  'agent run time sums turn boundaries from timeline.turns only',
+  agentRunMs(timedChat, 1_000_000),
+  120_000,
+)
+
+const historyChat = snapshotOf([{
+  key: 'a',
+  kind: 'assistant-step',
+  data: {
+    status: 'settled',
+    usage: { inputTokens: 10, cacheReadTokens: 20, cacheWriteTokens: 30, outputTokens: 40 },
+    finalNode: { seq: 7, time: 1_234, usage: null },
+  },
+}])
+const history = usageHistory(
+  historyChat,
+  { models: {}, bySeq: { '7': { provider: 'deepseek', model: 'deepseek-chat', time: 2_000 } } },
+  { currency: 'CNY', models: {} },
+  10,
+  { dayRules: false, overrides: [] },
+)
+check('usage history reads settled assistant-step rows', history.length === 1)
+assertEqual('usage history uses finalNode.seq', history[0]?.seq, 7)
+assertEqual('usage history uses finalNode.time', history[0]?.time, 1_234)
+assertEqual('usage history prices against the sessionUsage model', history[0]?.model, 'deepseek-chat')
+assertEqual('usage history sums all prompt-side buckets', history[0]?.input, 60)
+assertEqual('usage history preserves provider output count', history[0]?.output, 40)
+
+const hiddenHistoryChat = snapshotOf([{
+  key: 'hidden-tool-only-step',
+  visibility: 'hidden',
+  kind: 'assistant-step',
+  data: {
+    status: 'settled',
+    usage: { inputTokens: 5, outputTokens: 6 },
+    finalNode: { seq: 8, time: 1_300 },
+  },
+}])
+const hiddenHistory = usageHistory(
+  hiddenHistoryChat,
+  { models: {}, bySeq: {} },
+  { currency: 'CNY', models: {} },
+  10,
+  { dayRules: false, overrides: [] },
+)
+check(
+  'usage history keeps hidden settled assistant-step rows',
+  hiddenHistory.length === 1 && hiddenHistory[0]?.seq === 8,
+)
+
 // ---------------------------------------------------------------------------
 // Static checks on the committed bundle
 // ---------------------------------------------------------------------------
@@ -114,6 +228,10 @@ for (const symbol of primitivesReads) {
 check(
   'bundle no longer reads useAnchoredPosition from the host',
   !primitivesReads.has('useAnchoredPosition'),
+)
+check(
+  'bundle no longer reads the Chat legacy slice removed in DSH 0.4',
+  !/\.legacy\b/.test(source),
 )
 
 // ---------------------------------------------------------------------------
@@ -270,16 +388,32 @@ function barProps() {
     t: (key, params) => (params === undefined ? key : `${key}:${JSON.stringify(params)}`),
     useProjection: name => projections[name],
     useSession: selector({ running: false, lastAgentError: null }),
-    // Two closed 60s turns ten idle minutes apart: the elapsed segment must
-    // read 2m0s (run time), not the 12m wall span.
+    // Two closed 60s turns ten idle minutes apart in the DSH 0.4 Chat snapshot
+    // timeline: the elapsed segment must read 2m0s (run time), not the 12m
+    // wall span.
     useChat: selector({
-      legacy: {
-        nodes: [],
-        partial: null,
-        timings: {},
-        turnTimings: new Map([
-          [1, { startTime: 0, endTime: 60_000 }],
-          [2, { startTime: 660_000, endTime: 720_000 }],
+      order: [],
+      nodes: {
+        get: () => undefined,
+        values: () => [],
+      },
+      timeline: {
+        turnOrder: [1, 2],
+        turns: new Map([
+          [1, {
+            turn: 1,
+            status: 'closed',
+            start: { time: 0 },
+            end: { time: 60_000 },
+            steps: [],
+          }],
+          [2, {
+            turn: 2,
+            status: 'closed',
+            start: { time: 660_000 },
+            end: { time: 720_000 },
+            steps: [],
+          }],
         ]),
       },
     }),

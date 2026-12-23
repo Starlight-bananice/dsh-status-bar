@@ -24,7 +24,7 @@ import { BarBoundary } from './BarBoundary.tsx'
 import { useStatusBarConfig } from './config.ts'
 import { Tooltip } from './host.ts'
 import { noteCurrentModel } from './live-model.ts'
-import { buildSegments, deriveWindowStats, type SegmentView } from './segments.ts'
+import { buildSegments, type SegmentView } from './segments.ts'
 import { ContextRing } from './ContextRing.tsx'
 import { NS } from './locales.ts'
 import './projections.ts'
@@ -131,8 +131,9 @@ export const StatusBarDockEntry = memo(function StatusBarDockEntry(props: Status
     sessionId, t, watchLiveRate, watchRows,
   } = props
 
-  // Whole-log stats ride the durable projection; assemblies without the unit
-  // fall back to the window fold (same field names, same display).
+  // Whole-log stats ride the durable projection. Since DSH 0.4 Chat no longer
+  // exposes the legacy snapshot, assemblies without `sessionStats` hide the
+  // activity segments instead of folding a partial window.
   const projected = useProjection('sessionStats')
   const usage = useProjection('tokenUsage')
   const pressure = useProjection('contextPressure')
@@ -154,7 +155,7 @@ export const StatusBarDockEntry = memo(function StatusBarDockEntry(props: Status
   // queue. The job roster comes from the `jobs` client service (same source as
   // the shipped header job list), kept current by a reference-counted watcher.
   const session = { running: useSession(state => state.running), lastAgentError: useSession(state => state.lastAgentError) }
-  const chat = useChat(state => state.legacy)
+  const chat = useChat(state => state)
   const queueLength = useInput(state => state.queue.length)
   const jobs: readonly JobView[] | undefined = useJobs(state => state.rows[sessionId])
   const summary: SessionSummary | undefined = useSessions(state => state.byId[sessionId])
@@ -180,7 +181,7 @@ export const StatusBarDockEntry = memo(function StatusBarDockEntry(props: Status
   const lineRef = useRef<HTMLDivElement | null>(null)
   const [truncated, setTruncated] = useState(false)
 
-  const stats = projected ?? deriveWindowStats(chat)
+  const stats = projected ?? null
   const views = (config.enabled && !config.native
     ? buildSegments({ chat, session, queueLength, stats, usage, liveRate, sessionModel, sessionUsage, jobs, summary, now }, config, t)
     : []).filter(view => view.id !== 'context')

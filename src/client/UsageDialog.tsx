@@ -124,9 +124,9 @@ export const UsageDialogEntry = memo(function UsageDialogEntry(props: UsageDialo
   const config = useStatusBarConfig()
   const { useChat, useProjection, useSessions, sessionId, t } = props
   const [open, setOpen] = useState(false)
-  // The per-step history walks the settled Chat slice (0.2.0 moved the
-  // message nodes out of the Conversation snapshot into the Chat target).
-  const session = useChat(state => state.legacy)
+  // The per-step history walks the settled Chat nodes in the Chat target
+  // snapshot (DSH 0.4 removed the compatibility `legacy` slice).
+  const chat = useChat(state => state)
 
   const usage = useProjection('tokenUsage')
   const pressure = useProjection('contextPressure')
@@ -148,7 +148,7 @@ export const UsageDialogEntry = memo(function UsageDialogEntry(props: UsageDialo
   }
   const prices = effectivePrices(sessionModel ?? null, config.cost, now, pricing.dayRules,
     currentCalendars(), pricing.overrides, index)
-  const rows = usageHistory(session, sessionUsage, config.cost, HISTORY_MAX_ROWS, pricing)
+  const rows = usageHistory(chat, sessionUsage, config.cost, HISTORY_MAX_ROWS, pricing)
 
   const billedInput = usage === undefined
     ? 0

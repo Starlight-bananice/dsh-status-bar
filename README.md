@@ -1,10 +1,10 @@
 # dsh-status-bar · Know what your agent is doing — at a glance
 
-> **✅ Adapted to the DSH desktop app — DSH `0.3.0-rc.1`.**
-> **The `0.3.x` line is built for the DSH 0.3 desktop runtime: install it into the `desktop` profile (in-app **Plugins** page, or `dsh plugin --profile desktop add …`).**
-> **The `0.2.x` line targets DSH 0.2; the retired `0.1.x` line targets the old `0.1.x` runtime and will NOT load on the 0.2+ desktop.**
+> **✅ Adapted to the DSH desktop app — DSH `0.4.0-alpha.1`.**
+> **The `0.4.x` line is built for the DSH 0.4 desktop runtime: install it into the `desktop` profile (in-app **Plugins** page, or `dsh plugin --profile desktop add …`).**
+> **The `0.3.x` line targets DSH 0.3; `0.2.x` targets DSH 0.2; the retired `0.1.x` line will NOT load on the 0.2+ desktop.**
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+[![DSH](https://img.shields.io/badge/DSH-0.4.0--alpha.1-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 
 [English](README.md) · [中文](README.zh.md)
 
@@ -18,7 +18,7 @@
 
 **What it does:**
 
-- **Desktop-native, not bolted on** — **built against the DSH desktop runtime** (`@deepseek-ai/dsh-*@0.3.0-rc.1`): session facts come from the desktop's own Chat / session / composer services, background jobs from its job service, and the live throughput figure from its own streaming event window. No shims, no legacy compatibility path.
+- **Desktop-native, not bolted on** — **built against the DSH desktop runtime** (`@deepseek-ai/dsh-*@0.4.0-alpha.1`): session facts come from the desktop's own Chat / session / composer services, background jobs from its job service, and the live throughput figure from its own streaming event window. No shims, no legacy compatibility path.
 - **Near-native experience, fully yours** — 16 toggleable segments (the context ring is pinned to the right; the other 15 are reorderable): status dot, model, title, workspace, turns & steps, model/tool time, TTFT & decode speed, cache-hit rate, tokens, context pressure, live TPS, AI run time, cost estimate, jobs, queue, errors
 - **Live throughput (TPS)** — the bar folds this session's own live stream in the browser, so the speed updates chunk by chunk while streaming and tracks the real generation rate regardless of how finely the stream is delivered; no polling, no host round-trip, no external live-stats plugin
 - **Cost estimation with a user-maintained model price book** — per-model rates, per-model peak/off-peak schedules, **each message/step priced with the model that actually produced it** (input, cache-hit, cache-write and output priced separately at that step's own time), and a «Usage & cost» dialog with a stacked cost-trend chart (day / week / month), a paged per-step usage history (with a dedicated cache-hit column), and a total-cost hero
@@ -46,8 +46,8 @@ The status bar replaces the built-in stats line with near-native live session te
 
 | Item | Value |
 |---|---|
-| **DSH desktop app** | **`0.3.0-rc.1` — the target of this line; verified 2026-12-13** |
-| **Plugin line** | **`0.3.x` for the DSH 0.3 desktop runtime (`engines.dsh`: `^0.2.2 \|\| ^0.2.3-alpha.1 \|\| ^0.3.0-rc.1`). `0.2.x` targets DSH 0.2; `0.1.x` is retired.** |
+| **DSH desktop app** | **`0.4.0-alpha.1` — the target of this line; verified 2026-12-23** |
+| **Plugin line** | **`0.4.x` for the DSH 0.4 desktop runtime (`engines.dsh`: `^0.4.0-alpha.1`). Stay on `0.3.x` for DSH 0.3; `0.2.x` targets DSH 0.2; `0.1.x` is retired.** |
 | DSH profile | `desktop` for the packaged app · `web` for a self-hosted `dsh web` · `headless` for the CLI runtime |
 | Runtime | Node ≥ 24.22.3 (host, with the DSH runtime) + a React 19 client; no external services |
 | Peer relation | Independent of every other status/TPS plugin: the live rate is folded client-side from this session's own event window and reads **no** peer projection; this plugin's own `sessionModel` / `sessionUsage` keys live in their own namespace, so no peer's key, `stateVersion`, or registration order can displace the bar's TPS |
@@ -85,6 +85,18 @@ Nothing in the UI layer needed to change for DSH `0.3.0-rc.1` (slots, `Menu`, CS
 - **`wire.summary: false`.** A 0.3 Session list summary carries every client-visible unit that does not opt out, and `sessionUsage`'s per-step ledger grows with the Session — both units now appear only in an opened Session's full snapshot.
 - **New build baseline.** devDependencies are pinned to `@deepseek-ai/dsh-*@0.3.0-rc.1`, `@deepseek-ai/cordis@~4.2.0`, `react`/`react-dom@^19.3.1`; `zod` follows the DSH copy (`4.6.6`), because two zod declaration sets make the projections' `stateSchema` types incompatible. The stale `SessionProjectionStateMap` augmentation is gone — 0.3 has no such interface.
 
+### What 0.4.0 changed
+
+DSH `0.4.0-alpha.1` removed Chat's compatibility snapshot. This line rewrites the affected reads against the new `ChatSnapshot` contract:
+
+- **`ChatSnapshot.legacy` is gone.** `useChat` now returns the full Chat target snapshot: walk visible rows with `snapshot.order` and `snapshot.nodes.get(key)`, and read turn boundaries from `snapshot.timeline.turns`.
+  - Status now checks visible `assistant-step` rows with `status === 'running'` and unsettled `tool-call` roots; the removed `partial` / `runningCalls` fields are no longer read.
+  - AI run time sums `turn.start.time` to `turn.end.time` from `timeline.turns`.
+  - Per-step usage history reads `finalNode.seq` / `finalNode.time` and settled provider usage from `assistant-step` rows, preserving per-model pricing from `sessionUsage`.
+  - Error count still covers `turn-error` / `turn-max-tokens`, while a `model-retry` row now contributes its actual `attempts.length`.
+- **Activity statistics rely only on `sessionStats`.** Following the DSH upgrade guide, the visible-window fallback fold for durations, TTFT and decode speed is removed; those segments hide when the projection is unavailable. Tokens and cache hit still come from `tokenUsage`.
+- **New build baseline.** devDependencies are pinned to `@deepseek-ai/dsh-*@0.4.0-alpha.1` and `@deepseek-ai/cordis@~4.2.2-alpha.3`, and `engines.dsh` is `^0.4.0-alpha.1`. Saved local configuration and the price book need no migration.
+
 ## Install
 
 Every install path below targets one DSH profile. The packaged desktop app runs the profile named **`desktop`**; a self-hosted `dsh web` normally runs `web`.
@@ -105,13 +117,13 @@ Installing from inside the app writes to the same profile a terminal command wou
 dsh plugin --profile desktop add @bananiceee/dsh-status-bar
 
 # or pin the exact version
-dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.3.3
+dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.4.0
 ```
 
 ### Self-hosted Web / CLI
 
 ```sh
-dsh plugin --profile web add @bananiceee/dsh-status-bar@0.3.3
+dsh plugin --profile web add @bananiceee/dsh-status-bar@0.4.0
 ```
 
 ### Other sources
@@ -125,7 +137,7 @@ dsh plugin --profile desktop add github:Starlight-bananice/dsh-status-bar
 
 # A pinned release tarball — immutable and versioned (attached to every
 # GitHub release; handy when git access to the repo is awkward)
-dsh plugin --profile desktop add https://github.com/Starlight-bananice/dsh-status-bar/releases/download/v0.3.3/bananiceee-dsh-status-bar-0.3.3.tgz
+dsh plugin --profile desktop add https://github.com/Starlight-bananice/dsh-status-bar/releases/download/v0.4.0/bananiceee-dsh-status-bar-0.4.0.tgz
 ```
 
 > **Note:** pnpm 11 enforces a 24 h `minimumReleaseAge` for freshly published packages — if a same-day release is rejected, append `--config.minimumReleaseAge=0` to the `dsh plugin add` command.
@@ -142,13 +154,13 @@ dsh plugin --profile desktop update @bananiceee/dsh-status-bar
 
 # or re-add a pinned version (the in-app page currently has no auto-update:
 # uninstall, then install the new version)
-dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.3.3
+dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.4.0
 
 # github: installs — pnpm pins a ref-less `github:` dependency to the commit
 # resolved at install time, so `dsh plugin update github:...` reports
 # "Already up to date" and keeps the old build. Upgrade with a re-add:
 dsh plugin --profile desktop remove @bananiceee/dsh-status-bar
-dsh plugin --profile desktop add github:Starlight-bananice/dsh-status-bar#v0.3.3
+dsh plugin --profile desktop add github:Starlight-bananice/dsh-status-bar#v0.4.0
 ```
 
 ### Disable
@@ -208,22 +220,22 @@ All configuration is client-side, stored in browser `localStorage` under **`dsh.
 
 | Segment | Shows | Source |
 |---|---|---|
-| Status | ● running / idle / error dot | session snapshot `running` / `lastAgentError` + chat `partial` / `runningCalls` |
+| Status | ● running / idle / error dot | session snapshot `running` / `lastAgentError` + running `assistant-step` / `tool-call` Chat rows |
 | Model | model of the latest response | `sessionModel` projection (host fold of assistant/message events) |
 | Title | session title (truncated) | `SessionSummary.displayTitle` |
 | Workspace | workspace dir name | `SessionSummary.cwd` |
-| Turns & steps | N turns · M steps | `sessionStats` projection (window-fold fallback) |
+| Turns & steps | N turns · M steps | `sessionStats` projection (hidden when unavailable) |
 | Model & tool time | LLM · tool-call wall time | `sessionStats` |
 | TTFT & decode | avg first token · tok/s | `sessionStats` |
 | Cache hit | prompt cache-hit share (2 decimals, capped at 99.99%) | `tokenUsage` |
 | Tokens | billed input/output totals | `tokenUsage` |
 | Context ring | right-pinned ring + click-open composition panel | `contextPressure`, `contextBreakdown` |
 | Throughput TPS | live generation rate (default on) | client fold of the session event window (`assistant/live-chunk`); block-aware token estimation (~4 chars/token + block/role framing, re-priced at `block-end`), measured over a trailing 1.5 s window so the figure is independent of stream granularity; switches to the provider-reported rate once exact usage lands, and reports 0 while the session is not generating |
-| AI run time | sum of each turn's own span, idle time between turns excluded; ticks while running | chat `turnTimings` |
+| AI run time | sum of each turn's own span, idle time between turns excluded; ticks while running | chat `timeline.turns` (`start` / `end` times) |
 | Cost estimate | ≈¥0.0123 (off by default) | `sessionUsage` projection — each model's usage × its own effective price, with the tier decided by the working-day/weekend/holiday rule at that step's own time, summed across models |
 | Jobs | running background jobs | `ctx.jobs` roster (same source as the desktop's session-header job list) |
 | Queue | queued messages | composer inbox (`useInput` → `queue`) |
-| Errors | failed/retried/over-limit count (>0 only) | chat node fold |
+| Errors | failed/retried/over-limit count (>0 only; retries count by attempt) | visible Chat node fold |
 
 ## Permissions & data
 
@@ -256,7 +268,7 @@ All configuration is client-side, stored in browser `localStorage` under **`dsh.
 ## Development
 
 ```sh
-pnpm install            # devDependencies: typescript / tsdown / react / @types AND the DSH packages this plugin compiles against (pinned @deepseek-ai/*@0.3.0-rc.1)
+pnpm install            # devDependencies: typescript / tsdown / react / @types AND the DSH packages this plugin compiles against (pinned @deepseek-ai/*@0.4.0-alpha.1)
 pnpm run build          # host tsc → lib/, client declarations → lib/types/client, tsdown → lib/client.js
 pnpm run typecheck:client   # client typecheck only
 pnpm run verify         # rebuild and fail if the committed lib/ drifted from src/

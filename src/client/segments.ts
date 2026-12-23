@@ -6,7 +6,7 @@
  */
 
 import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { LegacyConversationSlice } from '@deepseek-ai/dsh-client-ui-chat/client'
+import type { ChatNode, ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { JobView } from '@deepseek-ai/dsh-jobs/view'
 import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/client'
 import type { TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
@@ -47,13 +47,13 @@ export interface ModelIdentity {
 }
 
 export interface SegmentSource {
-  /** Settled-message slice of the Chat view: nodes, turn timings, partial, running calls. */
-  chat: LegacyConversationSlice
+  /** Chat target snapshot: visible rows and the loaded Turn timeline. */
+  chat: ChatSnapshot
   /** Session lifecycle facts the bar reads (both from the Session snapshot). */
   session: { running: boolean; lastAgentError: string | null }
   /** Messages still waiting for their own turn (composer inbox). */
   queueLength: number
-  /** Whole-log projection, or the window fold when the unit is absent. */
+  /** Whole-log projection; activity segments hide when the unit is absent. */
   stats: SessionStatsProjection | null
   usage: TokenUsageProjection | undefined
   /** Live generation rate from this plugin's client-side stream fold (absent while idle). */
@@ -71,49 +71,31 @@ export interface SegmentSource {
 type T = TranslateNS<typeof NS>
 
 /**
- * Window-scoped fallback fold over the snapshot's settled nodes — mirrors the
- * shipped stats line's fallback so assemblies without the `sessionStats`
- * projection still get counts and wall times.
+ * Materialized visible Chat rows, in render order. DSH 0.4 exposes per-key
+ * readers instead of the removed `LegacyConversationSlice.nodes` array.
  */
-export function deriveWindowStats(chat: LegacyConversationSlice): SessionStatsProjection {
-  let turns = 0
-  let steps = 0
-  let llmMs = 0
-  let toolMs = 0
-  let ttftMs = 0
-  let ttftSteps = 0
-  let decodeMs = 0
-  let decodeTokens = 0
-  const seenTurns = new Set<number>()
-  for (const node of chat.nodes) {
-    if (node.kind === 'tool-result') {
-      if (node.callTime !== null) toolMs += Math.max(0, node.time - node.callTime)
-      continue
-    }
-    if (node.kind !== 'assistant') continue
-    seenTurns.add(node.turn)
-    steps += 1
-    const timing = node.timing
-    if (timing !== undefined && timing.stepStartTime !== null) {
-      llmMs += Math.max(0, timing.completedTime - timing.stepStartTime)
-    }
-    if (timing?.firstTokenTime !== null && timing?.firstTokenTime !== undefined && timing.stepStartTime !== null) {
-      ttftMs += Math.max(0, timing.firstTokenTime - timing.stepStartTime)
-      ttftSteps += 1
-    }
-    if (timing !== undefined && node.usage !== undefined) {
-      const output = (node.usage as { outputTokens?: number }).outputTokens
-      if (timing.completedTime !== null && output !== undefined && output > 0) {
-        const start = timing.firstTokenTime ?? timing.stepStartTime
-        if (start !== null) {
-          decodeMs += Math.max(0, timing.completedTime - start)
-          decodeTokens += output
-        }
-      }
-    }
+function visibleChatNodes(chat: ChatSnapshot): ChatNode[] {
+  const nodes: ChatNode[] = []
+  for (const key of chat.order) {
+    const node = chat.nodes.get(key) as ChatNode | undefined
+    if (node !== undefined) nodes.push(node)
   }
-  turns = seenTurns.size
-  return { turns, steps, llmMs, toolMs, ttftMs, ttftSteps, decodeMs, decodeTokens }
+  return nodes
+}
+
+/**
+ * Every materialized assistant-step, including hidden content-free responses
+ * (for example a step that only emitted tool calls). DSH 0.4 keeps those
+ * steps out of `snapshot.order`, but they still carry provider usage and
+ * provenance; iterate `nodes.values()` and restore seq order for history.
+ */
+function assistantSteps(chat: ChatSnapshot): Array<Extract<ChatNode, { kind: 'assistant-step' }>> {
+  const steps: Array<Extract<ChatNode, { kind: 'assistant-step' }>> = []
+  for (const node of chat.nodes.values()) {
+    if (node.kind === 'assistant-step') steps.push(node as Extract<ChatNode, { kind: 'assistant-step' }>)
+  }
+  return steps.sort((left, right) =>
+    (left.data.finalNode?.seq ?? left.anchorSeq) - (right.data.finalNode?.seq ?? right.anchorSeq))
 }
 
 /** Billed prompt-side tokens (the three disjoint buckets). */
@@ -123,26 +105,30 @@ export function billedInputTokens(usage: TokenUsageProjection): number {
 
 /**
  * Last model identity: the host `sessionModel` projection when served,
- * falling back to the window's last assistant node's provider metadata (the
- * shipped assembly omits it, so the projection is the live path).
+ * falling back to the last materialized assistant step's provider metadata
+ * (including hidden tool-only steps).
  */
 export function lastModel(
-  chat: LegacyConversationSlice,
+  chat: ChatSnapshot,
   sessionModel: ModelIdentity | undefined,
 ): ModelIdentity | null {
   if (sessionModel !== undefined && sessionModel.model !== null) return sessionModel
-  for (let i = chat.nodes.length - 1; i >= 0; i -= 1) {
-    const node = chat.nodes[i]
-    if (node?.kind === 'assistant' && node.providerMetadata !== undefined) return node.providerMetadata
+  const nodes = assistantSteps(chat)
+  for (let i = nodes.length - 1; i >= 0; i -= 1) {
+    const node = nodes[i]
+    if (node === undefined) continue
+    const providerMetadata = node.data.finalNode?.providerMetadata
+    if (providerMetadata !== undefined) return providerMetadata
   }
   return null
 }
 
-/** Failed/retried steps visible in the window (durable notices + turn errors). */
-export function errorCount(chat: LegacyConversationSlice): number {
+/** Failed/retried attempts visible in the window (durable notices + turn errors). */
+export function errorCount(chat: ChatSnapshot): number {
   let count = 0
-  for (const node of chat.nodes) {
-    if (node.kind === 'model-retry' || node.kind === 'turn-error' || node.kind === 'turn-max-tokens') count += 1
+  for (const node of visibleChatNodes(chat)) {
+    if (node.kind === 'model-retry') count += node.data.attempts.length
+    else if (node.kind === 'turn-error' || node.kind === 'turn-max-tokens') count += 1
   }
   return count
 }
@@ -168,14 +154,29 @@ export function liveJobCount(jobs: readonly JobView[] | undefined): number {
  * figure. Summing each turn's own span keeps idle time out while still
  * ticking every second during the running turn.
  */
-export function agentRunMs(chat: LegacyConversationSlice, now: number): number | null {
+export function agentRunMs(chat: ChatSnapshot, now: number): number | null {
   let total = 0
   let seen = false
-  for (const timing of chat.turnTimings.values()) {
+  for (const turn of chat.timeline.turns.values()) {
+    const start = turn.start
+    if (start === undefined) continue
     seen = true
-    total += Math.max(0, (timing.endTime ?? now) - timing.startTime)
+    total += Math.max(0, (turn.end?.time ?? now) - start.time)
   }
   return seen ? total : null
+}
+
+/**
+ * Whether the loaded Chat snapshot still has live output or a running tool
+ * call. DSH 0.4 no longer exposes `partial` / `runningCalls`; the same facts
+ * now live on the visible `assistant-step` and `tool-call` rows.
+ */
+export function chatIsRunning(chat: ChatSnapshot): boolean {
+  for (const node of visibleChatNodes(chat)) {
+    if (node.kind === 'assistant-step' && node.data.status === 'running') return true
+    if (node.kind === 'tool-call' && !('kind' in node.data.root)) return true
+  }
+  return false
 }
 
 /**
@@ -275,41 +276,49 @@ export interface UsageHistoryRow {
 }
 
 /**
- * Recent per-step usage rows from the settled window: the last assistant
- * nodes that carried provider-reported usage, newest first. Each step's cost
- * is priced with the model that ACTUALLY produced that step (from the host
- * `sessionUsage` fold, node provider metadata as fallback), applying that
- * model's own price-book entry (with peak/off-peak) at the step's wall-clock
- * time.
+ * Recent per-step usage rows from settled assistant steps (including hidden
+ * tool-only steps): the last nodes that carried provider-reported usage,
+ * newest first. Each step's cost is priced with the model that ACTUALLY
+ * produced that step (from the host `sessionUsage` fold, node provider
+ * metadata as fallback), applying that model's own price-book entry (with
+ * peak/off-peak) at the step's wall-clock time.
  */
 export function usageHistory(
-  chat: LegacyConversationSlice,
+  chat: ChatSnapshot,
   state: SessionUsageClientState | undefined,
   cost: CostPrices,
   limit = 200,
   context?: PricingContext,
 ): UsageHistoryRow[] {
   const rows: UsageHistoryRow[] = []
-  for (let i = chat.nodes.length - 1; i >= 0 && rows.length < limit; i -= 1) {
-    const node = chat.nodes[i]
-    if (node?.kind !== 'assistant' || node.usage === undefined) continue
-    const usage = node.usage as { inputTokens?: number; cacheReadTokens?: number; cacheWriteTokens?: number; outputTokens?: number } | null | undefined
+  const nodes = assistantSteps(chat)
+  for (let i = nodes.length - 1; i >= 0 && rows.length < limit; i -= 1) {
+    const node = nodes[i]
+    if (node === undefined) continue
+    const finalNode = node.data.finalNode
+    if (finalNode === undefined) continue
+    const usage = (node.data.usage ?? finalNode.usage) as {
+      inputTokens?: number
+      cacheReadTokens?: number
+      cacheWriteTokens?: number
+      outputTokens?: number
+    } | null | undefined
     if (usage === null || typeof usage !== 'object') continue
     const input = (usage.inputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0)
     const cacheRead = usage.cacheReadTokens ?? 0
     const cacheWrite = usage.cacheWriteTokens ?? 0
     const output = usage.outputTokens ?? 0
     if (input <= 0 && output <= 0) continue
-    const model = stepModel(state, node.seq, node.providerMetadata)
-    const costRow = stepCost(state, node.seq, node.providerMetadata, {
+    const model = stepModel(state, finalNode.seq, finalNode.providerMetadata)
+    const costRow = stepCost(state, finalNode.seq, finalNode.providerMetadata, {
       inputTokens: usage.inputTokens ?? 0,
       cacheReadTokens: cacheRead,
       cacheWriteTokens: cacheWrite,
       outputTokens: output,
     }, cost, context)
     rows.push({
-      seq: node.seq,
-      time: node.time,
+      seq: finalNode.seq,
+      time: finalNode.time,
       model: model?.model ?? null,
       input,
       cacheRead,
@@ -330,7 +339,7 @@ function segmentView(
   const { chat, session, queueLength, stats, usage, liveRate, jobs, summary, now } = source
   switch (id) {
     case 'status': {
-      const running = session.running || chat.partial !== null || chat.runningCalls.length > 0
+      const running = session.running || chatIsRunning(chat)
       const failed = !running && session.lastAgentError !== null
       const state: StatusState = running ? 'running' : failed ? 'error' : 'idle'
       const text = running

@@ -1,10 +1,10 @@
 # dsh-status-bar · 一眼看清你的 agent 正在做什么
 
-> **✅ 已适配 DSH 桌面版 —— DSH `0.3.0-rc.1`。**
-> **`0.3.x` 版本线面向 DSH 0.3 桌面版运行时：请把它安装到 `desktop` profile（应用内「插件」页，或 `dsh plugin --profile desktop add …`）。**
-> **`0.2.x` 版本线面向 DSH 0.2；已停止维护的 `0.1.x` 版本线面向旧的 `0.1.x` 运行时，无法在 0.2+ 桌面版上加载。**
+> **✅ 已适配 DSH 桌面版 —— DSH `0.4.0-alpha.1`。**
+> **`0.4.x` 版本线面向 DSH 0.4 桌面版运行时：请把它安装到 `desktop` profile（应用内「插件」页，或 `dsh plugin --profile desktop add …`）。**
+> **`0.3.x` 版本线面向 DSH 0.3；`0.2.x` 面向 DSH 0.2；已停止维护的 `0.1.x` 无法在 0.2+ 桌面版上加载。**
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+[![DSH](https://img.shields.io/badge/DSH-0.4.0--alpha.1-blue)](https://github.com/deepseek-ai/deepseek-harness) [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FStarlight-bananice%2Fdsh-status-bar%2Ftags&query=%24%5B0%5D.name&label=version&color=green)](https://github.com/Starlight-bananice/dsh-status-bar/releases) [![npm](https://img.shields.io/npm/v/@bananiceee/dsh-status-bar)](https://www.npmjs.com/package/@bananiceee/dsh-status-bar) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 
 [English](README.md) · [中文](README.zh.md)
 
@@ -18,7 +18,7 @@
 
 **核心能力：**
 
-- **桌面版原生，而非外挂** —— **针对 DSH 桌面版运行时构建**（`@deepseek-ai/dsh-*@0.3.0-rc.1`）：会话事实来自桌面版自身的 Chat / 会话 / 输入框服务，后台任务来自其任务服务，实时吞吐数字来自其自身的流式事件窗口。没有兼容垫片，也不保留旧版兼容路径。
+- **桌面版原生，而非外挂** —— **针对 DSH 桌面版运行时构建**（`@deepseek-ai/dsh-*@0.4.0-alpha.1`）：会话事实来自桌面版自身的 Chat / 会话 / 输入框服务，后台任务来自其任务服务，实时吞吐数字来自其自身的流式事件窗口。没有兼容垫片，也不保留旧版兼容路径。
 - **接近原生体验，且完全由你掌控** —— 16 个可开关的信息段（上下文圆环固定在底栏右侧，其余 15 个可排序）：状态点、模型、标题、工作区、轮次与步数、模型/工具耗时、TTFT 与解码速度、缓存命中率、Token、上下文占用、实时 TPS、AI 运行用时、费用估算、任务、队列、错误
 - **实时吞吐（TPS）** —— 底栏在浏览器内直接折叠本会话自己的实时流，流式生成期间速度随分块逐块刷新，无论流以多细的粒度送达都能反映真实生成速率；无需轮询、无需 host 往返，也无需外部 live-stats 插件
 - **费用估算 + 用户维护的模型价格手册** —— 每个模型独立的价格与峰/谷时段，**每条消息/每一步都按实际产出它的模型计价**（输入、缓存命中、缓存写入、输出四类分别按该步发生时刻取价）；「用量与费用」弹窗内置堆叠费用趋势图（日 / 周 / 月）、分页的逐步用量历史（含独立的缓存命中列）与总成本展示
@@ -46,8 +46,8 @@
 
 | 项目 | 说明 |
 |---|---|
-| **DSH 桌面版** | **`0.3.0-rc.1`——本版本线适配的目标；最后验证于 2026-12-13** |
-| **插件版本线** | **`0.3.x` 面向 DSH 0.3 桌面版运行时（`engines.dsh`：`^0.2.2 \|\| ^0.2.3-alpha.1 \|\| ^0.3.0-rc.1`）。`0.2.x` 面向 DSH 0.2；`0.1.x` 已停止维护。** |
+| **DSH 桌面版** | **`0.4.0-alpha.1`——本版本线适配的目标；最后验证于 2026-12-23** |
+| **插件版本线** | **`0.4.x` 面向 DSH 0.4 桌面版运行时（`engines.dsh`：`^0.4.0-alpha.1`）。需要 DSH 0.3 时请留在 `0.3.x`；`0.2.x` 面向 DSH 0.2；`0.1.x` 已停止维护。** |
 | DSH profile | 打包桌面应用使用 `desktop` · 自建 `dsh web` 使用 `web` · CLI 运行时使用 `headless` |
 | 运行环境 | Node ≥ 24.22.3（host，随 DSH 运行时）+ React 19 客户端；无外部服务依赖 |
 | 共存关系 | 与任何其他状态栏/TPS 插件互不干扰：实时速率在客户端折叠本会话自己的事件窗口，**不读取任何对等插件的投影**；本插件自有的 `sessionModel` / `sessionUsage` 两个键命名空间独立，任何对等插件的键名、`stateVersion` 或注册先后都无法顶掉底栏的 TPS |
@@ -85,6 +85,18 @@ DSH 0.2.1 把输入框统计拆成了两个 `conversation.composer.dock` 条目�
 - **`wire.summary: false`。** 0.3 的会话列表摘要会携带每个未标记的客户端可见投影；`sessionUsage` 的逐条 ledger 会随会话线性增长，因此两个投影都只出现在已打开会话的完整快照里。
 - **构建基准上移。** devDependencies 钉到 `@deepseek-ai/dsh-*@0.3.0-rc.1`、`@deepseek-ai/cordis@~4.2.0`、`react`/`react-dom@^19.3.1`；`zod` 对齐 DSH 自身的 `4.6.6`（两份 zod 声明会让投影的 `stateSchema` 类型不兼容）。`SessionProjectionStateMap` 增补已删除——0.3 不再有这个接口。
 
+### 0.4.0 改了什么
+
+DSH `0.4.0-alpha.1` 移除了 Chat 的兼容快照，本版本按新的 `ChatSnapshot` 契约重写了相关读取路径：
+
+- **不再读取 `ChatSnapshot.legacy`。** `useChat` 现在返回完整的 Chat 目标快照：用 `snapshot.order` 与 `snapshot.nodes.get(key)` 遍历可见行，用 `snapshot.timeline.turns` 读取轮次边界。
+  - 状态段直接检查可见的 `assistant-step`（`status === 'running'`）和尚未结算的 `tool-call`，不再读取已移除的 `partial` / `runningCalls`。
+  - AI 运行用时改为累加 `timeline.turns` 中每个 `turn.start.time` 到 `turn.end.time` 的跨度。
+  - 逐步用量历史改为从已结算的 `assistant-step.data.finalNode` 读取 `seq` / `time` / provider 用量，并保留 `sessionUsage` 的逐模型、逐时段计价。
+  - 错误计数仍统计 `turn-error` / `turn-max-tokens`，模型重试则按其 `attempts` 链的实际尝试次数计数。
+- **活动统计只依赖 `sessionStats` 投影。** 按 DSH 升级指南，移除了从旧可见窗口回退折叠耗时、TTFT 和解码速度的逻辑；缺少该投影时这些段自动隐藏，Token 与缓存命中仍由 `tokenUsage` 提供。
+- **构建基准上移。** devDependencies 钉到 `@deepseek-ai/dsh-*@0.4.0-alpha.1` 与 `@deepseek-ai/cordis@~4.2.2-alpha.3`，`engines.dsh` 收窄为 `^0.4.0-alpha.1`。已保存的本地配置与价格手册无需迁移。
+
 ## Install（安装）
 
 下面每条安装路径都作用于一个 DSH profile。打包的桌面版应用运行名为 **`desktop`** 的 profile；自建的 `dsh web` 通常运行 `web`。
@@ -105,13 +117,13 @@ DSH 0.2.1 把输入框统计拆成了两个 `conversation.composer.dock` 条目�
 dsh plugin --profile desktop add @bananiceee/dsh-status-bar
 
 # 或钉住确切版本
-dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.3.3
+dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.4.0
 ```
 
 ### 自建 Web / CLI
 
 ```sh
-dsh plugin --profile web add @bananiceee/dsh-status-bar@0.3.3
+dsh plugin --profile web add @bananiceee/dsh-status-bar@0.4.0
 ```
 
 ### 其他来源
@@ -125,7 +137,7 @@ dsh plugin --profile desktop add github:Starlight-bananice/dsh-status-bar
 
 # 或安装固定版本的 release tgz —— 不可变且带版本号（随每个 GitHub
 # release 附带；适合不便直连 git 仓库的场景）
-dsh plugin --profile desktop add https://github.com/Starlight-bananice/dsh-status-bar/releases/download/v0.3.3/bananiceee-dsh-status-bar-0.3.3.tgz
+dsh plugin --profile desktop add https://github.com/Starlight-bananice/dsh-status-bar/releases/download/v0.4.0/bananiceee-dsh-status-bar-0.4.0.tgz
 ```
 
 > **提示：** pnpm 11 对刚发布的包强制 24 小时 `minimumReleaseAge`——若某个当天发布的版本被拒绝，在 `dsh plugin add` 命令后追加 `--config.minimumReleaseAge=0`。
@@ -142,13 +154,13 @@ dsh plugin --profile desktop update @bananiceee/dsh-status-bar
 
 # 或重新 add 钉住的版本（应用内页面暂不支持自动更新：
 # 请先卸载，再安装新版本）
-dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.3.3
+dsh plugin --profile desktop add @bananiceee/dsh-status-bar@0.4.0
 
 # github: 安装——pnpm 会把不带 ref 的 github: 依赖钉在首次安装时解析到
 # 的 commit，`dsh plugin update github:...` 只会提示 "Already up to date"
 # 并保留旧构建。升级请用重新 add：
 dsh plugin --profile desktop remove @bananiceee/dsh-status-bar
-dsh plugin --profile desktop add github:Starlight-bananice/dsh-status-bar#v0.3.3
+dsh plugin --profile desktop add github:Starlight-bananice/dsh-status-bar#v0.4.0
 ```
 
 ### 禁用
@@ -208,22 +220,22 @@ dsh plugin --profile desktop remove @bananiceee/dsh-status-bar
 
 | 段 | 内容 | 数据源 |
 |---|---|---|
-| 状态 | ● 运行中 / 空闲 / 出错状态点 | 会话快照 `running` / `lastAgentError` + chat `partial` / `runningCalls` |
+| 状态 | ● 运行中 / 空闲 / 出错状态点 | 会话快照 `running` / `lastAgentError` + chat `assistant-step` / `tool-call` 的运行态 |
 | 模型 | 最近一次响应的模型 | `sessionModel` 投影（host 折叠 assistant/message 事件） |
 | 标题 | 会话标题（超长截断） | `SessionSummary.displayTitle` |
 | 工作区 | 工作区目录名 | `SessionSummary.cwd` |
-| 轮次与步数 | N 轮 · M 步 | `sessionStats` 投影（无投影时窗口折叠回退） |
+| 轮次与步数 | N 轮 · M 步 | `sessionStats` 投影（无投影时隐藏） |
 | 模型与工具耗时 | LLM 耗时 · 工具调用耗时 | `sessionStats` |
 | TTFT 与解码 | 平均首 Token · tok/s | `sessionStats` |
 | 缓存命中 | 提示词缓存命中占比（两位小数，上限 99.99%） | `tokenUsage` |
 | Token | 计费输入/输出总量 | `tokenUsage` |
 | 上下文圆环 | 右侧圆环 + 点击展开构成面板 | `contextPressure`、`contextBreakdown` |
 | 实时 TPS | 当前生成速率（默认开启） | 客户端折叠会话事件窗口（`assistant/live-chunk`）；分块感知的 token 估算（约 4 字符/token + 块/角色框架开销，`block-end` 时按整块重新计价），在 1.5 秒滑动窗口内测速，因此该数值不受流的送达粒度影响；provider 上报的精确用量到达后切换为上报速率，会话未在生成时显示 0 |
-| AI 运行用时 | 各轮处理时长之和，轮次之间的空闲不计入；运行时每秒走动 | chat `turnTimings` |
+| AI 运行用时 | 各轮处理时长之和，轮次之间的空闲不计入；运行时每秒走动 | chat `timeline.turns` 的 `start` / `end` 时间 |
 | 费用估算 | ≈¥0.0123（默认关闭） | `sessionUsage` 投影——每个模型的用量 × 其自身生效价格；峰谷由「工作日/周末/节假日 + 时段」规则在该步发生时刻判定，跨模型求和 |
 | 后台任务 | 运行中的后台任务 | `ctx.jobs` 花名册（与桌面版自身的会话头部任务列表同源） |
 | 队列 | 排队中的消息 | 输入框收件箱（`useInput` → `queue`） |
-| 错误 | 失败/重试/超限计数（仅 >0 时显示） | chat node 折叠 |
+| 错误 | 失败/重试/超限计数（仅 >0 时显示；重试按尝试次数计） | chat 可见节点折叠 |
 
 ## Permissions & data（权限与数据）
 
@@ -256,7 +268,7 @@ dsh plugin --profile desktop remove @bananiceee/dsh-status-bar
 ## Development（开发）
 
 ```sh
-pnpm install            # devDependencies：typescript / tsdown / react / @types，以及本插件编译所依赖的 DSH 包（精确钉在 @deepseek-ai/*@0.3.0-rc.1）
+pnpm install            # devDependencies：typescript / tsdown / react / @types，以及本插件编译所依赖的 DSH 包（精确钉在 @deepseek-ai/*@0.4.0-alpha.1）
 pnpm run build          # host tsc → lib/，客户端声明 → lib/types/client，tsdown → lib/client.js
 pnpm run typecheck:client   # 仅做客户端类型检查
 pnpm run verify         # 重新构建，并在提交的 lib/ 与 src/ 不一致时报错

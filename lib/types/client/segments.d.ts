@@ -5,7 +5,7 @@
  * that are currently hidden for lack of data).
  */
 import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client';
-import type { LegacyConversationSlice } from '@deepseek-ai/dsh-client-ui-chat/client';
+import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client';
 import type { JobView } from '@deepseek-ai/dsh-jobs/view';
 import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/client';
 import type { TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client';
@@ -28,8 +28,8 @@ export interface ModelIdentity {
     model: string;
 }
 export interface SegmentSource {
-    /** Settled-message slice of the Chat view: nodes, turn timings, partial, running calls. */
-    chat: LegacyConversationSlice;
+    /** Chat target snapshot: visible rows and the loaded Turn timeline. */
+    chat: ChatSnapshot;
     /** Session lifecycle facts the bar reads (both from the Session snapshot). */
     session: {
         running: boolean;
@@ -37,7 +37,7 @@ export interface SegmentSource {
     };
     /** Messages still waiting for their own turn (composer inbox). */
     queueLength: number;
-    /** Whole-log projection, or the window fold when the unit is absent. */
+    /** Whole-log projection; activity segments hide when the unit is absent. */
     stats: SessionStatsProjection | null;
     usage: TokenUsageProjection | undefined;
     /** Live generation rate from this plugin's client-side stream fold (absent while idle). */
@@ -52,22 +52,16 @@ export interface SegmentSource {
     now: number;
 }
 type T = TranslateNS<typeof NS>;
-/**
- * Window-scoped fallback fold over the snapshot's settled nodes — mirrors the
- * shipped stats line's fallback so assemblies without the `sessionStats`
- * projection still get counts and wall times.
- */
-export declare function deriveWindowStats(chat: LegacyConversationSlice): SessionStatsProjection;
 /** Billed prompt-side tokens (the three disjoint buckets). */
 export declare function billedInputTokens(usage: TokenUsageProjection): number;
 /**
  * Last model identity: the host `sessionModel` projection when served,
- * falling back to the window's last assistant node's provider metadata (the
- * shipped assembly omits it, so the projection is the live path).
+ * falling back to the last materialized assistant step's provider metadata
+ * (including hidden tool-only steps).
  */
-export declare function lastModel(chat: LegacyConversationSlice, sessionModel: ModelIdentity | undefined): ModelIdentity | null;
-/** Failed/retried steps visible in the window (durable notices + turn errors). */
-export declare function errorCount(chat: LegacyConversationSlice): number;
+export declare function lastModel(chat: ChatSnapshot, sessionModel: ModelIdentity | undefined): ModelIdentity | null;
+/** Failed/retried attempts visible in the window (durable notices + turn errors). */
+export declare function errorCount(chat: ChatSnapshot): number;
 /** Live background jobs (running/stopping) for the session, if the mirror serves them. */
 export declare function liveJobCount(jobs: readonly JobView[] | undefined): number;
 /**
@@ -81,7 +75,13 @@ export declare function liveJobCount(jobs: readonly JobView[] | undefined): numb
  * figure. Summing each turn's own span keeps idle time out while still
  * ticking every second during the running turn.
  */
-export declare function agentRunMs(chat: LegacyConversationSlice, now: number): number | null;
+export declare function agentRunMs(chat: ChatSnapshot, now: number): number | null;
+/**
+ * Whether the loaded Chat snapshot still has live output or a running tool
+ * call. DSH 0.4 no longer exposes `partial` / `runningCalls`; the same facts
+ * now live on the visible `assistant-step` and `tool-call` rows.
+ */
+export declare function chatIsRunning(chat: ChatSnapshot): boolean;
 /**
  * Fold every enabled segment into display views, in the user's configured
  * order. Segments whose data is absent drop out entirely.
@@ -134,13 +134,13 @@ export interface UsageHistoryRow {
     cost: number | null;
 }
 /**
- * Recent per-step usage rows from the settled window: the last assistant
- * nodes that carried provider-reported usage, newest first. Each step's cost
- * is priced with the model that ACTUALLY produced that step (from the host
- * `sessionUsage` fold, node provider metadata as fallback), applying that
- * model's own price-book entry (with peak/off-peak) at the step's wall-clock
- * time.
+ * Recent per-step usage rows from settled assistant steps (including hidden
+ * tool-only steps): the last nodes that carried provider-reported usage,
+ * newest first. Each step's cost is priced with the model that ACTUALLY
+ * produced that step (from the host `sessionUsage` fold, node provider
+ * metadata as fallback), applying that model's own price-book entry (with
+ * peak/off-peak) at the step's wall-clock time.
  */
-export declare function usageHistory(chat: LegacyConversationSlice, state: SessionUsageClientState | undefined, cost: CostPrices, limit?: number, context?: PricingContext): UsageHistoryRow[];
+export declare function usageHistory(chat: ChatSnapshot, state: SessionUsageClientState | undefined, cost: CostPrices, limit?: number, context?: PricingContext): UsageHistoryRow[];
 export {};
 //# sourceMappingURL=segments.d.ts.map
